@@ -22,7 +22,7 @@ env:
   OPENRGB_VERSION: release_0.9
   OPENRGB_SEMVER: 0.9
   DEBIAN_BASE_VERSION: 12.11
-  GUI_BASE_VERSION: v4.9.0
+  GUI_BASE_VERSION: debian-12-v4.9.0
 
 jobs:
   changes:
@@ -96,6 +96,7 @@ jobs:
           tags: ${{ steps.meta-server.outputs.tags }}
           labels: ${{ steps.meta-server.outputs.labels }}
           build-args: |
+            DEBIAN_BASE_VERSION=${{ env.DEBIAN_BASE_VERSION }}
             OPENRGB_VERSION=${{ env.OPENRGB_VERSION }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -151,6 +152,8 @@ jobs:
           tags: ${{ steps.meta-gui.outputs.tags }}
           labels: ${{ steps.meta-gui.outputs.labels }}
           build-args: |
+            DEBIAN_BASE_VERSION=${{ env.DEBIAN_BASE_VERSION }}
+            GUI_BASE_VERSION=${{ env.GUI_BASE_VERSION }}
             OPENRGB_VERSION=${{ env.OPENRGB_VERSION }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

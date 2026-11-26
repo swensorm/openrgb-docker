@@ -1,4 +1,7 @@
-FROM debian:12.11 AS builder
+ARG DEBIAN_BASE_VERSION
+ARG GUI_BASE_VERSION
+
+FROM debian:$DEBIAN_BASE_VERSION AS builder
 
 ARG OPENRGB_VERSION
 
@@ -24,7 +27,7 @@ RUN apt update && \
     qmake OpenRGB.pro && \
     make -j8
 
-FROM jlesage/baseimage-gui:debian-12-v4.9.0 AS gui
+FROM jlesage/baseimage-gui:$GUI_BASE_VERSION AS gui
 
 ARG OPENRGB_VERSION
 
@@ -34,6 +37,7 @@ ENV \
     APP_NAME="OpenRGB" \
     APP_VERSION=$OPENRGB_VERSION \
     KEEP_APP_RUNNING=1 \
+    OPENRGB_GUI=true \
     OPENRGB_SERVER_PORT=6742
 
 RUN \
