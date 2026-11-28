@@ -1,6 +1,8 @@
-ARG DEBIAN_BASE_VERSION
+ARG DEBIAN_BASE_VERSION=12.11
+# renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
+ARG OPENRGB_VERSION=0.9
 
-FROM debian:$DEBIAN_BASE_VERSION AS builder
+FROM debian:${DEBIAN_BASE_VERSION} AS builder
 
 ARG OPENRGB_VERSION
 
@@ -22,11 +24,11 @@ RUN apt update && \
         qttools5-dev-tools \
     && \
     git clone https://gitlab.com/CalcProgrammer1/OpenRGB . && \
-    git checkout $OPENRGB_VERSION && \
+    git checkout "release_${OPENRGB_VERSION}" && \
     qmake OpenRGB.pro && \
     make -j8
 
-FROM debian:$DEBIAN_BASE_VERSION AS server
+FROM debian:${DEBIAN_BASE_VERSION} AS server
 
 WORKDIR /usr/app
 

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:enableMajor",
+    "docker:pinDigests"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Dockerfile ARG versions annotated with a '# renovate:' comment",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile\\.[^/]+$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG \\w+=(?<currentValue>\\S+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Debian minor versions",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
+    },
+    {
+      "description": "jlesage/baseimage-gui Debian releases.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "jlesage/baseimage-gui"
+      ],
+      "versioning": "regex:^debian-(?<major>\\d+)-v(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
+    },
+    {
+      "description": "Group Debian and GUI base images",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "debian",
+        "jlesage/baseimage-gui"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "base images"
+    },
+    {
+      "description": "OpenRGB releases; release_X.Y",
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "matchPackageNames": [
+        "CalcProgrammer1/OpenRGB"
+      ],
+      "extractVersion": "^release_(?<version>\\d+\\.\\d+(?:\\.\\d+)?)$",
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
+    }
+  ]
+}
