@@ -1,4 +1,8 @@
-FROM debian:12.11 AS builder
+ARG DEBIAN_BASE_VERSION=12.11
+# renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
+ARG OPENRGB_VERSION=0.9
+
+FROM debian:${DEBIAN_BASE_VERSION} AS builder
 
 ARG OPENRGB_VERSION
 
@@ -20,11 +24,11 @@ RUN apt update && \
         qttools5-dev-tools \
     && \
     git clone https://gitlab.com/CalcProgrammer1/OpenRGB . && \
-    git checkout $OPENRGB_VERSION && \
+    git checkout "release_${OPENRGB_VERSION}" && \
     qmake OpenRGB.pro && \
     make -j8
 
-FROM debian:12.11 AS server
+FROM debian:${DEBIAN_BASE_VERSION} AS server
 
 WORKDIR /usr/app
 
@@ -34,10 +38,9 @@ RUN apt update && \
     apt install -y i2c-tools libusb-1.0-0 libhidapi-dev libmbedtls-dev libqt5gui5
 
 COPY --from=builder /usr/app/openrgb .
+COPY --chmod=0755 startapp.sh /startapp.sh
 
 # Expose port for OpenRGB Server
 EXPOSE 6742
 
-ENTRYPOINT [ "/usr/app/openrgb" ]
-
-CMD [ "--server", "--server-port", "$OPENRGB_SERVER_PORT" ]
+ENTRYPOINT [ "/startapp.sh" ]

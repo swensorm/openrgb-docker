@@ -10,14 +10,19 @@ Please see the [Warnings](https://gitlab.com/CalcProgrammer1/OpenRGB#warning), [
 
 ## Images
 
-Images are published to DockerHub and GitHub.  Due to the longer release schedule of OpenRGB, they are versioned to include both OpenRGB release and the baseimage version - e.g. `openrgb-{openrgb-version}-baseimage-{baseimage-version}`.
+Images are published to DockerHub and GitHub.  Due to the longer release schedule of OpenRGB, they are versioned to include both the OpenRGB release and the base image version:
+
+| Image  | Tags |
+| ------ | ---- |
+| Server | `openrgb-{openrgb-version}-server`, `openrgb-{openrgb-version}-server-{debian-version}` (e.g. `openrgb-0.9-server-12.11`) |
+| GUI    | `openrgb-{openrgb-version}-gui`, `openrgb-{openrgb-version}-gui-{baseimage-gui-version}` (e.g. `openrgb-0.9-gui-debian-12-v4.9.0`) |
 
 https://hub.docker.com/r/swensorm/openrgb
 
 
 | Dockerfile        | Description |
 | ----------------- | ----------- |
-| Dockerfile.server | Based on Debian bookworm, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
+| Dockerfile.server | Based on latest stable Debian, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
 | Dockerfile.gui    | Based on jlesage/baseimage-gui includes the GUI version of OpenRGB and the server.  Supports forwarding port 5800 to access the OpenRGB GUI directly.  Can also still forward 6742 and access the server with a remote GUI.  Must also set the USER_ID and GROUP_ID values to a user/group that has access to the RGB devices you want to control (base image defaults to 1000) |
 
 ## Compose
@@ -27,7 +32,7 @@ Example Docker Compose
 ```
 services:
   openrgb:
-    image: swensorm/openrgb:release_0.9-gui
+    image: swensorm/openrgb:openrgb-0.9-gui
     restart: unless-stopped
     environment:
       - TZ=America/New_York
@@ -47,15 +52,17 @@ services:
 
 ## Building
 
-Images only require a single build argument for the OpenRGB version to checkout and build.  The staged build will checkout directly from OpenRGB GitLabs repo, build from source, and create a new runtime image with the created binaries.
+The OpenRGB version and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The staged build will checkout the matching `release_{version}` tag directly from OpenRGB GitLabs repo, build from source, and create a new runtime image with the created binaries.
 
 Examples:
 ```sh
-docker build -t openrgb:release_0.9 --build-arg="OPENRGB_VERSION=release_0.9" -f Dockerfile.server .
+docker build -t openrgb:server -f Dockerfile.server .
 ```
 ```sh
-docker build -t openrgb:release_0.9-gui --build-arg="OPENRGB_VERSION=release_0.9" -f Dockerfile.gui .
+docker build -t openrgb:gui -f Dockerfile.gui .
 ```
+
+The defaults can be overridden with build arguments, e.g. `--build-arg="OPENRGB_VERSION=1.0"`.
 
 ## Devices
 
