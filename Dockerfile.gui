@@ -1,5 +1,5 @@
-ARG DEBIAN_BASE_VERSION=12.11
-ARG GUI_BASE_VERSION=debian-12-v4.9.0
+ARG DEBIAN_BASE_VERSION=12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+ARG GUI_BASE_VERSION=debian-12-v4.15.1@sha256:a681f7ec227749f7cf528bdaf44a21a3a2dfabfc8140aa6ec434a3f3a7ee7f43
 # renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
 ARG OPENRGB_VERSION=0.9
 
