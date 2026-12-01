@@ -96,8 +96,8 @@ jobs:
 
   build-gui:
     runs-on: ubuntu-latest
-    needs: [changes, build-server]
-    if: needs.changes.outputs.gui == 'true' && (success() || failure())
+    needs: changes
+    if: needs.changes.outputs.gui == 'true'
     permissions:
       contents: read
       packages: write
