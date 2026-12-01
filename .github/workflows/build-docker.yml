@@ -73,7 +73,7 @@ jobs:
 
       - name: Extract metadata for server image
         id: meta-server
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ env.DH_REGISTRY }}/${{ env.NAMESPACE }}/openrgb
@@ -124,7 +124,7 @@ jobs:
 
       - name: Extract metadata for GUI image
         id: meta-gui
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ env.DH_REGISTRY }}/${{ env.NAMESPACE }}/openrgb
