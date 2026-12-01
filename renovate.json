@@ -65,6 +65,13 @@
       ],
       "extractVersion": "^release_(?<version>\\d+\\.\\d+(?:\\.\\d+)?)$",
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
+    },
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions"
     }
   ]
 }
