@@ -1,7 +1,6 @@
 name: Build Docker Images
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
     paths:
@@ -79,8 +78,9 @@ jobs:
             ${{ env.DH_REGISTRY }}/${{ env.NAMESPACE }}/openrgb
             ${{ env.GHCR_REGISTRY }}/${{ github.repository }}
           tags: |
-            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-server,enable={{is_default_branch}}
-            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-server-${{ needs.changes.outputs.debian }},enable={{is_default_branch}}
+            type=raw,value=openrgb-server
+            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-server
+            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-server-${{ needs.changes.outputs.debian }}
 
       - name: Build and push server image
         uses: docker/build-push-action@v7
@@ -130,8 +130,9 @@ jobs:
             ${{ env.DH_REGISTRY }}/${{ env.NAMESPACE }}/openrgb
             ${{ env.GHCR_REGISTRY }}/${{ github.repository }}
           tags: |
-            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-gui,enable={{is_default_branch}}
-            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-gui-${{ needs.changes.outputs.gui_base }},enable={{is_default_branch}}
+            type=raw,value=openrgb-gui
+            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-gui
+            type=raw,value=openrgb-${{ needs.changes.outputs.openrgb }}-gui-${{ needs.changes.outputs.gui_base }}
 
       - name: Build and push GUI image
         uses: docker/build-push-action@v7

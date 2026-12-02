@@ -10,15 +10,27 @@ Please see the [Warnings](https://gitlab.com/CalcProgrammer1/OpenRGB#warning), [
 
 ## Images
 
-Images are published to DockerHub and GitHub.  Due to the longer release schedule of OpenRGB, they are versioned to include both the OpenRGB release and the base image version:
+Images are published to [DockerHub](https://hub.docker.com/r/swensorm/openrgb) and [GitHub](https://github.com/swensorm/openrgb-docker/pkgs/container/openrgb-docker).  Due to the longer release schedule of OpenRGB, the base image is updated more often than OpenRGB itself, so each image is published with three tags.
 
-| Image  | Tags |
-| ------ | ---- |
-| Server | `openrgb-{openrgb-version}-server`, `openrgb-{openrgb-version}-server-{debian-version}` (e.g. `openrgb-0.9-server-12.11`) |
-| GUI    | `openrgb-{openrgb-version}-gui`, `openrgb-{openrgb-version}-gui-{baseimage-gui-version}` (e.g. `openrgb-0.9-gui-debian-12-v4.9.0`) |
+### Server
 
-https://hub.docker.com/r/swensorm/openrgb
+| Tag | Example | OpenRGB | Debian |
+| --- | ------- | ------- | ------ |
+| `openrgb-{openrgb-version}-server-{debian-version}` | `openrgb-0.9-server-12.15` | Fixed | Fixed |
+| `openrgb-{openrgb-version}-server` | `openrgb-0.9-server` | Fixed | Latest |
+| `openrgb-server` | `openrgb-server` | Latest | Latest |
 
+### GUI
+
+| Tag | Example | OpenRGB | jlesage/baseimage-gui |
+| --- | ------- | ------- | --------------------- |
+| `openrgb-{openrgb-version}-gui-{baseimage-gui-version}` | `openrgb-0.9-gui-debian-12-v4.15.1` | Fixed | Fixed |
+| `openrgb-{openrgb-version}-gui` | `openrgb-0.9-gui` | Fixed | Latest |
+| `openrgb-gui` | `openrgb-gui` | Latest | Latest |
+
+The middle tag (e.g. `openrgb-0.9-gui`) is recommended for most users: it stays on one OpenRGB release while still picking up base image updates (security fixes, etc.).  The `openrgb-server`/`openrgb-gui` tags stay on the latest of both OpenRGB and the base images, but may move to a new OpenRGB release with breaking changes.
+
+### Dockerfiles
 
 | Dockerfile        | Description |
 | ----------------- | ----------- |

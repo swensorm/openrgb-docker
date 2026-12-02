@@ -1,0 +1,28 @@
+name: Update Docker Hub Description
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'DOCKERHUB.md'
+      - '.github/workflows/dockerhub-description.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dockerhub-description:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          # Requires a Docker Hub access token with Read, Write, Delete scope
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: swensorm/openrgb
+          short-description: ${{ github.event.repository.description }}
+          readme-filepath: ./README.md
