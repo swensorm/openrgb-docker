@@ -1,5 +1,5 @@
-ARG DEBIAN_BASE_VERSION=12.11
-ARG GUI_BASE_VERSION=debian-12-v4.9.0
+ARG DEBIAN_BASE_VERSION=12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
+ARG GUI_BASE_VERSION=debian-12-v4.15.1@sha256:a681f7ec227749f7cf528bdaf44a21a3a2dfabfc8140aa6ec434a3f3a7ee7f43
 # renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
 ARG OPENRGB_VERSION=0.9
 
@@ -47,8 +47,7 @@ RUN \
     APP_ICON_URL=https://gitlab.com/uploads/-/system/project/avatar/10582521/OpenRGB.png && \
     install_app_icon.sh "$APP_ICON_URL" && \
     # Install runtime dependencies
-    apt update && \
-    apt install -y i2c-tools libusb-1.0-0 libhidapi-dev libmbedtls-dev libqt5gui5
+    add-pkg i2c-tools libusb-1.0-0 libhidapi-dev libmbedtls-dev libqt5gui5 libqt5widgets5
 
 COPY --from=builder /usr/app/openrgb .
 COPY --chmod=0755 startapp.sh /startapp.sh
