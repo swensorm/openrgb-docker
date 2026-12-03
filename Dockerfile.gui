@@ -1,11 +1,14 @@
 ARG DEBIAN_BASE_VERSION=12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
 ARG GUI_BASE_VERSION=debian-12-v4.15.1@sha256:a681f7ec227749f7cf528bdaf44a21a3a2dfabfc8140aa6ec434a3f3a7ee7f43
 # renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
-ARG OPENRGB_VERSION=0.9
+ARG OPENRGB_VERSION=1.0
+# renovate: datasource=forgejo-tags depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
+ARG HIDAPI_HOTPLUG_VERSION=0.15.0
 
 FROM debian:${DEBIAN_BASE_VERSION} AS builder
 
 ARG OPENRGB_VERSION
+ARG HIDAPI_HOTPLUG_VERSION
 
 WORKDIR /usr/app
 
@@ -13,18 +16,30 @@ RUN apt update && \
     apt install -y \
         git \
         build-essential \
+        cmake \
         qtcreator \
         qtbase5-dev \
         qtchooser \
         qt5-qmake \
         qtbase5-dev-tools \
+        libudev-dev \
         libusb-1.0-0-dev \
-        libhidapi-dev \
         pkgconf \
         libmbedtls-dev \
-        qttools5-dev-tools \
-    && \
-    git clone https://gitlab.com/CalcProgrammer1/OpenRGB /usr/app && \
+        qttools5-dev-tools
+
+# OpenRGB 1.1+ needs hidapi >= 0.14 and uses hidapi-hotplug when available
+RUN git clone --depth 1 --branch "hidapi-hotplug-${HIDAPI_HOTPLUG_VERSION}" \
+        https://codeberg.org/OpenRGB/hidapi-hotplug /tmp/hidapi-hotplug && \
+    cmake -S /tmp/hidapi-hotplug -B /tmp/hidapi-hotplug/build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr/local \
+        -DCMAKE_INSTALL_LIBDIR=lib && \
+    cmake --build /tmp/hidapi-hotplug/build -j8 && \
+    cmake --install /tmp/hidapi-hotplug/build && \
+    ldconfig
+
+RUN git clone https://gitlab.com/CalcProgrammer1/OpenRGB /usr/app && \
     git checkout "release_${OPENRGB_VERSION}" && \
     qmake OpenRGB.pro && \
     make -j8
@@ -42,12 +57,15 @@ ENV \
     OPENRGB_GUI=true \
     OPENRGB_SERVER_PORT=6742
 
+COPY --from=builder /usr/local/lib/libhidapi-hotplug-hidraw.so.*.* /usr/local/lib/
+
 RUN \
     # Generate and install favicons
     APP_ICON_URL=https://gitlab.com/uploads/-/system/project/avatar/10582521/OpenRGB.png && \
     install_app_icon.sh "$APP_ICON_URL" && \
     # Install runtime dependencies
-    add-pkg i2c-tools libusb-1.0-0 libhidapi-dev libmbedtls-dev libqt5gui5 libqt5widgets5
+    add-pkg i2c-tools libudev1 libusb-1.0-0 libmbedtls-dev libqt5gui5 libqt5widgets5 && \
+    ldconfig
 
 COPY --from=builder /usr/app/openrgb .
 COPY --chmod=0755 startapp.sh /startapp.sh

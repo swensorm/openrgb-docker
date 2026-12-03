@@ -13,7 +13,7 @@
         "/(^|/)Dockerfile\\.[^/]+$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG \\w+=(?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?\\s+ARG \\w+=(?<currentValue>\\S+)"
       ]
     }
   ],
@@ -72,6 +72,17 @@
         "github-actions"
       ],
       "groupName": "GitHub Actions"
+    },
+    {
+      "description": "OpenRGB hidapi-hotplug releases; hidapi-hotplug-X.Y.Z (ignores upstream hidapi-X.Y.Z tags)",
+      "matchDatasources": [
+        "forgejo-tags"
+      ],
+      "matchPackageNames": [
+        "OpenRGB/hidapi-hotplug"
+      ],
+      "extractVersion": "^hidapi-hotplug-(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "versioning": "semver"
     }
   ]
 }

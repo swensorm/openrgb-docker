@@ -64,7 +64,7 @@ services:
 
 ## Building
 
-The OpenRGB version and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The staged build will checkout the matching `release_{version}` tag directly from OpenRGB GitLabs repo, build from source, and create a new runtime image with the created binaries.
+The OpenRGB version and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The staged build will checkout the matching `release_{version}` tag directly from OpenRGB GitLabs repo, build from source, and create a new runtime image with the created binaries.  OpenRGB's [hidapi-hotplug](https://codeberg.org/OpenRGB/hidapi-hotplug) fork is also built from source (`HIDAPI_HOTPLUG_VERSION`), as Debian's hidapi package is too old for OpenRGB 1.1+.
 
 Examples:
 ```sh
