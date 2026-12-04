@@ -1,5 +1,5 @@
-ARG DEBIAN_BASE_VERSION=12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
-ARG GUI_BASE_VERSION=debian-12-v4.15.1@sha256:a681f7ec227749f7cf528bdaf44a21a3a2dfabfc8140aa6ec434a3f3a7ee7f43
+ARG DEBIAN_BASE_VERSION=13.8@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+ARG GUI_BASE_VERSION=debian-13-v4.15.3@sha256:1ee0d34e84660e8432251aef6252d3c04fed39e1209dfefe68ca8403d5f27dcd
 # renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
 ARG OPENRGB_VERSION=1.1
 # renovate: datasource=forgejo-tags depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
