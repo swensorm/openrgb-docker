@@ -53,6 +53,8 @@
 *.ksh      text eol=lf
 *.sh       text eol=lf
 *.zsh      text eol=lf
+# Dockerfile RUN instructions break if they contain CRLF line endings
+Dockerfile* text eol=lf
 # These are explicitly windows files and should use crlf
 *.bat      text eol=crlf
 *.cmd      text eol=crlf

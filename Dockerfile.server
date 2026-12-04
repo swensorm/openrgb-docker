@@ -1,61 +1,35 @@
 ARG DEBIAN_BASE_VERSION=12.15@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
-# renovate: datasource=github-tags depName=CalcProgrammer1/OpenRGB
+# renovate: datasource=forgejo-releases depName=OpenRGB/OpenRGB registryUrl=https://codeberg.org
 ARG OPENRGB_VERSION=1.1
-# renovate: datasource=forgejo-tags depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
+# renovate: datasource=forgejo-releases depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
 ARG HIDAPI_HOTPLUG_VERSION=0.15.0
 
-FROM debian:${DEBIAN_BASE_VERSION} AS builder
+FROM debian:${DEBIAN_BASE_VERSION} AS server
 
 ARG OPENRGB_VERSION
 ARG HIDAPI_HOTPLUG_VERSION
 
 WORKDIR /usr/app
 
-RUN apt update && \
-    apt install -y \
-        git \
-        build-essential \
-        cmake \
-        qtcreator \
-        qtbase5-dev \
-        qtchooser \
-        qt5-qmake \
-        qtbase5-dev-tools \
-        libudev-dev \
-        libusb-1.0-0-dev \
-        pkgconf \
-        libmbedtls-dev \
-        qttools5-dev-tools
-
-# OpenRGB 1.1+ needs hidapi >= 0.14 and uses hidapi-hotplug when available
-RUN git clone --depth 1 --branch "hidapi-hotplug-${HIDAPI_HOTPLUG_VERSION}" \
-        https://codeberg.org/OpenRGB/hidapi-hotplug /tmp/hidapi-hotplug && \
-    cmake -S /tmp/hidapi-hotplug -B /tmp/hidapi-hotplug/build \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/usr/local \
-        -DCMAKE_INSTALL_LIBDIR=lib && \
-    cmake --build /tmp/hidapi-hotplug/build -j8 && \
-    cmake --install /tmp/hidapi-hotplug/build && \
-    ldconfig
-
-RUN git clone https://gitlab.com/CalcProgrammer1/OpenRGB . && \
-    git checkout "release_${OPENRGB_VERSION}" && \
-    qmake OpenRGB.pro && \
-    make -j8
-
-FROM debian:${DEBIAN_BASE_VERSION} AS server
-
-WORKDIR /usr/app
-
 ENV OPENRGB_SERVER_PORT=6742
 
-COPY --from=builder /usr/local/lib/libhidapi-hotplug-hidraw.so.*.* /usr/local/lib/
+RUN --mount=type=bind,source=fetch-debs.sh,target=/tmp/fetch-debs.sh \
+    \
+    # Temporary tools to download the OpenRGB and hidapi-hotplug packages
+    apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl && \
+    sh /tmp/fetch-debs.sh "$OPENRGB_VERSION" "$HIDAPI_HOTPLUG_VERSION" /tmp/debs && \
+    \
+    # Install OpenRGB, hidapi-hotplug and runtime dependencies
+    apt-get install -y --no-install-recommends i2c-tools /tmp/debs/*.deb && \
+    \
+    # Cleanup
+    apt-get purge -y --auto-remove ca-certificates curl && \
+    rm -rf /tmp/debs /var/lib/apt/lists/* && \
+    \
+    # Symlink to keep the previous binary path working for existing `docker exec` commands
+    ln -s /usr/bin/openrgb /usr/app/openrgb
 
-RUN apt update && \
-    apt install -y i2c-tools libudev1 libusb-1.0-0 libmbedtls-dev libqt5gui5 && \
-    ldconfig
-
-COPY --from=builder /usr/app/openrgb .
 COPY --chmod=0755 startapp.sh /startapp.sh
 
 # Expose port for OpenRGB Server

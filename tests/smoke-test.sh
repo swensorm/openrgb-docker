@@ -22,7 +22,7 @@ fail() {
 }
 
 echo "Checking OpenRGB version is $expected_version"
-version_output=$(docker run --rm --entrypoint /usr/app/openrgb "$image" --version 2>&1) || {
+version_output=$(docker run --rm --entrypoint /usr/bin/openrgb "$image" --version 2>&1) || {
     echo "$version_output"
     echo "::error::openrgb --version failed"
     exit 1

@@ -56,12 +56,12 @@
       "groupName": "base images"
     },
     {
-      "description": "OpenRGB releases; release_X.Y",
+      "description": "OpenRGB releases; release_X.Y (ignores release candidates)",
       "matchDatasources": [
-        "github-tags"
+        "forgejo-releases"
       ],
       "matchPackageNames": [
-        "CalcProgrammer1/OpenRGB"
+        "OpenRGB/OpenRGB"
       ],
       "extractVersion": "^release_(?<version>\\d+\\.\\d+(?:\\.\\d+)?)$",
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
@@ -76,7 +76,7 @@
     {
       "description": "OpenRGB hidapi-hotplug releases; hidapi-hotplug-X.Y.Z (ignores upstream hidapi-X.Y.Z tags)",
       "matchDatasources": [
-        "forgejo-tags"
+        "forgejo-releases"
       ],
       "matchPackageNames": [
         "OpenRGB/hidapi-hotplug"

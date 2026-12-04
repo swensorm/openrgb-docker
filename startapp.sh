@@ -1,14 +1,19 @@
-#!/bin/sh
+#!/bin/bash
+set -euo pipefail
 
-# OPENRGB_GUI is set to "true" by the GUI image only
+OPENRGB_ARGS=(
+    --server
+    --noautoconnect
+    --server-host "${OPENRGB_SERVER_HOST:-0.0.0.0}"
+    --server-port "${OPENRGB_SERVER_PORT:-6742}"
+)
+
 if [ "${OPENRGB_GUI:-false}" = "true" ]; then
-    set -- --gui "$@"
+    OPENRGB_ARGS+=(--gui)
 fi
 
-exec /usr/app/openrgb \
-    --server \
-    --noautoconnect \
-    --server-host "${OPENRGB_SERVER_HOST:-0.0.0.0}" \
-    --server-port "${OPENRGB_SERVER_PORT:-6742}" \
-    ${OPENRGB_INITIAL_PROFILE:+--profile "$OPENRGB_INITIAL_PROFILE"} \
-    "$@"
+if [[ -n "${OPENRGB_INITIAL_PROFILE:-}" ]]; then
+    OPENRGB_ARGS+=(--profile "$OPENRGB_INITIAL_PROFILE")
+fi
+
+exec /usr/bin/openrgb "${OPENRGB_ARGS[@]}" "$@"
