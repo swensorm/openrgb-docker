@@ -3,13 +3,6 @@ name: Pull Request Build and Test
 on:
   pull_request:
     branches: [ main ]
-    paths:
-      - 'Dockerfile.server'
-      - 'Dockerfile.gui'
-      - 'startapp.sh'
-      - 'tests/**'
-      - '.github/scripts/**'
-      - '.github/workflows/pull-request.yml'
 
 permissions:
   contents: read

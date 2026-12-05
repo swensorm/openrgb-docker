@@ -7,6 +7,7 @@ on:
       - 'Dockerfile.server'
       - 'Dockerfile.gui'
       - 'startapp.sh'
+      - 'fetch-debs.sh'
 
 env:
   DH_REGISTRY: docker.io
@@ -34,9 +35,11 @@ jobs:
             server:
               - 'Dockerfile.server'
               - 'startapp.sh'
+              - 'fetch-debs.sh'
             gui:
               - 'Dockerfile.gui'
               - 'startapp.sh'
+              - 'fetch-debs.sh'
 
       - name: Read image versions
         id: versions

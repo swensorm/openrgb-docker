@@ -64,7 +64,7 @@ services:
 
 ## Building
 
-The OpenRGB version and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The staged build will checkout the matching `release_{version}` tag directly from OpenRGB GitLabs repo, build from source, and create a new runtime image with the created binaries.  OpenRGB's [hidapi-hotplug](https://codeberg.org/OpenRGB/hidapi-hotplug) fork is also built from source (`HIDAPI_HOTPLUG_VERSION`), as Debian's hidapi package is too old for OpenRGB 1.1+.
+The OpenRGB, hidapi-hotplug and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The build downloads the official OpenRGB `.deb` package and the [hidapi-hotplug](https://codeberg.org/OpenRGB/hidapi-hotplug) packages it depends on from the OpenRGB [Codeberg releases](https://codeberg.org/OpenRGB/OpenRGB/releases) (via [fetch-debs.sh](https://github.com/swensorm/openrgb-docker/blob/main/fetch-debs.sh)), matching the image's Debian release and architecture, and installs them into the runtime image.
 
 Examples:
 ```sh
@@ -112,5 +112,5 @@ volumes:
 The profiles can then be loaded running docker exec commands.  The name of the container is required.  On a TrueNAS server running as a custom app named "openrgb", the container would be named `ix-openrgb-openrgb-1`.  Run `docker ps` on the host to find all running container names.
 
 ```
-docker exec ix-openrgb-openrgb-1 /usr/app/openrgb --profile /config/xdg/config/OpenRGB/Off.orp
+docker exec ix-openrgb-openrgb-1 openrgb --profile /config/xdg/config/OpenRGB/Off.orp
 ```

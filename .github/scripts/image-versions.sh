@@ -14,7 +14,7 @@ arg_value() {
     arg_line "$1" "$2" | sed -E "s/^ARG $2=([^@[:space:]]+).*/\1/"
 }
 
-for name in OPENRGB_VERSION DEBIAN_BASE_VERSION; do
+for name in OPENRGB_VERSION HIDAPI_HOTPLUG_VERSION; do
     if [ "$(arg_line Dockerfile.server "$name")" != "$(arg_line Dockerfile.gui "$name")" ]; then
         echo "::error::ARG $name must have the same default in Dockerfile.server and Dockerfile.gui" >&2
         exit 1
