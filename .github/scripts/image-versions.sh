@@ -22,7 +22,7 @@ for name in OPENRGB_VERSION HIDAPI_HOTPLUG_VERSION; do
 done
 
 openrgb=$(arg_value Dockerfile.server OPENRGB_VERSION)
-debian=$(arg_value Dockerfile.server DEBIAN_BASE_VERSION)
+debian=$(arg_value Dockerfile.server DEBIAN_BASE_VERSION | sed 's/-slim$//')
 gui_base=$(arg_value Dockerfile.gui GUI_BASE_VERSION)
 
 if [ -z "$openrgb" ] || [ -z "$debian" ] || [ -z "$gui_base" ]; then
