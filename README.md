@@ -34,7 +34,7 @@ The middle tag (e.g. `openrgb-0.9-gui`) is recommended for most users: it stays 
 
 | Dockerfile        | Description |
 | ----------------- | ----------- |
-| Dockerfile.server | Based on latest stable Debian, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
+| Dockerfile.server | Based on the latest stable Debian slim image, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
 | Dockerfile.gui    | Based on jlesage/baseimage-gui includes the GUI version of OpenRGB and the server.  Supports forwarding port 5800 to access the OpenRGB GUI directly.  Can also still forward 6742 and access the server with a remote GUI.  Must also set the USER_ID and GROUP_ID values to a user/group that has access to the RGB devices you want to control (base image defaults to 1000) |
 
 ## Compose
