@@ -50,7 +50,7 @@ Example Docker Compose
 ```
 services:
   openrgb:
-    image: swensorm/openrgb:openrgb-1.1-gui
+    image: ghcr.io/swensorm/openrgb-docker:openrgb-1.1-gui # Or: swensorm/openrgb:openrgb-1.1-gui
     restart: unless-stopped
     environment:
       - TZ=America/New_York
