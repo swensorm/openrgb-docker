@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Smoke tests a built OpenRGB image: checks the OpenRGB version, starts the container and
-# waits for the SDK server (and, for the GUI image, the web UI) to respond.
+# Smoke tests a built OpenRGB image: checks the OpenRGB version (and optionally the Debian
+# release), starts the container and waits for the SDK server (and, for the GUI image, the
+# web UI) to respond.
 #
-# Usage: tests/smoke-test.sh IMAGE server|gui EXPECTED_OPENRGB_VERSION
+# Usage: tests/smoke-test.sh IMAGE server|gui EXPECTED_OPENRGB_VERSION [EXPECTED_DEBIAN_RELEASE]
 set -euo pipefail
 
 image=$1
 variant=$2
 expected_version=$3
+expected_release=${4:-}
 timeout=${SMOKE_TEST_TIMEOUT:-120}
 container="openrgb-smoke-${variant}-$$"
 script_dir=$(cd "$(dirname "$0")" && pwd)
@@ -31,6 +33,15 @@ echo "$version_output"
 if ! grep -qE "OpenRGB ${expected_version//./\\.}([^0-9.]|$)" <<<"$version_output"; then
     echo "::error::Expected OpenRGB $expected_version"
     exit 1
+fi
+
+if [ -n "$expected_release" ]; then
+    release=$(docker run --rm --entrypoint /bin/sh "$image" -c '. /etc/os-release && echo "$VERSION_CODENAME"')
+    echo "Debian release: $release"
+    if [ "$release" != "$expected_release" ]; then
+        echo "::error::Expected Debian $expected_release"
+        exit 1
+    fi
 fi
 
 echo "Starting $variant container"

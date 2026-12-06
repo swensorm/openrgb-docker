@@ -1,10 +1,16 @@
-ARG DEBIAN_BASE_VERSION=12.15-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+# Debian release to build, selects one of the base-<release> stages below
+ARG DEBIAN_RELEASE=trixie
+ARG DEBIAN_BOOKWORM_VERSION=12.15-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+ARG DEBIAN_TRIXIE_VERSION=13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 # renovate: datasource=forgejo-releases depName=OpenRGB/OpenRGB registryUrl=https://codeberg.org
 ARG OPENRGB_VERSION=1.1
 # renovate: datasource=forgejo-releases depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
 ARG HIDAPI_HOTPLUG_VERSION=0.15.0
 
-FROM debian:${DEBIAN_BASE_VERSION} AS server
+FROM debian:${DEBIAN_BOOKWORM_VERSION} AS base-bookworm
+FROM debian:${DEBIAN_TRIXIE_VERSION} AS base-trixie
+
+FROM base-${DEBIAN_RELEASE} AS server
 
 ARG OPENRGB_VERSION
 ARG HIDAPI_HOTPLUG_VERSION

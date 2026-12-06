@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       openrgb: ${{ steps.versions.outputs.openrgb }}
+      releases: ${{ steps.versions.outputs.releases }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -27,8 +28,9 @@ jobs:
       fail-fast: false
       matrix:
         variant: [ server, gui ]
+        release: ${{ fromJSON(needs.versions.outputs.releases) }}
     env:
-      IMAGE: openrgb:pr-${{ matrix.variant }}
+      IMAGE: openrgb:pr-${{ matrix.variant }}-${{ matrix.release }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -36,16 +38,17 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Build ${{ matrix.variant }} image
+      - name: Build ${{ matrix.variant }} ${{ matrix.release }} image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile.${{ matrix.variant }}
+          build-args: DEBIAN_RELEASE=${{ matrix.release }}
           platforms: linux/amd64
           load: true
           tags: ${{ env.IMAGE }}
-          cache-from: type=gha,scope=${{ matrix.variant }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
+          cache-from: type=gha,scope=${{ matrix.variant }}-${{ matrix.release }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}-${{ matrix.release }}
 
-      - name: Smoke test ${{ matrix.variant }} image
-        run: bash tests/smoke-test.sh "$IMAGE" "${{ matrix.variant }}" "${{ needs.versions.outputs.openrgb }}"
+      - name: Smoke test ${{ matrix.variant }} ${{ matrix.release }} image
+        run: bash tests/smoke-test.sh "$IMAGE" "${{ matrix.variant }}" "${{ needs.versions.outputs.openrgb }}" "${{ matrix.release }}"
