@@ -1,10 +1,16 @@
-ARG GUI_BASE_VERSION=debian-12-v4.15.3@sha256:252151386c2695e685b3351f2e9a6d606d500c7f65a6514dfb457f651ef890e1
+# Debian release to build, selects one of the base-<release> stages below
+ARG DEBIAN_RELEASE=trixie
+ARG GUI_BOOKWORM_VERSION=debian-12-v4.15.3@sha256:252151386c2695e685b3351f2e9a6d606d500c7f65a6514dfb457f651ef890e1
+ARG GUI_TRIXIE_VERSION=debian-13-v4.15.3@sha256:1ee0d34e84660e8432251aef6252d3c04fed39e1209dfefe68ca8403d5f27dcd
 # renovate: datasource=forgejo-releases depName=OpenRGB/OpenRGB registryUrl=https://codeberg.org
 ARG OPENRGB_VERSION=1.1
 # renovate: datasource=forgejo-releases depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
 ARG HIDAPI_HOTPLUG_VERSION=0.15.0
 
-FROM jlesage/baseimage-gui:${GUI_BASE_VERSION} AS gui
+FROM jlesage/baseimage-gui:${GUI_BOOKWORM_VERSION} AS base-bookworm
+FROM jlesage/baseimage-gui:${GUI_TRIXIE_VERSION} AS base-trixie
+
+FROM base-${DEBIAN_RELEASE} AS gui
 
 ARG OPENRGB_VERSION
 ARG HIDAPI_HOTPLUG_VERSION

@@ -10,31 +10,37 @@ Please see the [Warnings](https://gitlab.com/CalcProgrammer1/OpenRGB#warning), [
 
 ## Images
 
-Images are published to [DockerHub](https://hub.docker.com/r/swensorm/openrgb) and [GitHub](https://github.com/swensorm/openrgb-docker/pkgs/container/openrgb-docker).  Due to the longer release schedule of OpenRGB, the base image is updated more often than OpenRGB itself, so each image is published with three tags.
+Images are published to [DockerHub](https://hub.docker.com/r/swensorm/openrgb) and [GitHub](https://github.com/swensorm/openrgb-docker/pkgs/container/openrgb-docker).
+
+Each image is built on the current Debian bases: 13 (`trixie`) and 12 (`bookworm`).  Tags without a release suffix (e.g. `openrgb-1.1-server`) use the most recent Debian base.  To stay on a specific Debian release, use the tags with a release suffix (e.g. `-bookworm`).
 
 ### Server
 
 | Tag | Example | OpenRGB | Debian |
 | --- | ------- | ------- | ------ |
-| `openrgb-{openrgb-version}-server-{debian-version}` | `openrgb-0.9-server-12.15` | Fixed | Fixed |
-| `openrgb-{openrgb-version}-server` | `openrgb-0.9-server` | Fixed | Latest |
-| `openrgb-server` | `openrgb-server` | Latest | Latest |
+| `openrgb-{openrgb-version}-server-{debian-version}` | `openrgb-1.1-server-13.8` | Fixed | Fixed |
+| `openrgb-{openrgb-version}-server-{debian-release}` | `openrgb-1.1-server-trixie` | Fixed | Latest of release |
+| `openrgb-server-{debian-release}` | `openrgb-server-trixie` | Latest | Latest of release |
+| `openrgb-{openrgb-version}-server` | `openrgb-1.1-server` | Fixed | Latest Debian |
+| `openrgb-server` | `openrgb-server` | Latest | Latest Debian |
 
 ### GUI
 
 | Tag | Example | OpenRGB | jlesage/baseimage-gui |
 | --- | ------- | ------- | --------------------- |
-| `openrgb-{openrgb-version}-gui-{baseimage-gui-version}` | `openrgb-0.9-gui-debian-12-v4.15.1` | Fixed | Fixed |
-| `openrgb-{openrgb-version}-gui` | `openrgb-0.9-gui` | Fixed | Latest |
-| `openrgb-gui` | `openrgb-gui` | Latest | Latest |
+| `openrgb-{openrgb-version}-gui-{baseimage-gui-version}` | `openrgb-1.1-gui-debian-13-v4.15.3` | Fixed | Fixed |
+| `openrgb-{openrgb-version}-gui-{debian-release}` | `openrgb-1.1-gui-trixie` | Fixed | Latest of release |
+| `openrgb-gui-{debian-release}` | `openrgb-gui-trixie` | Latest | Latest of release |
+| `openrgb-{openrgb-version}-gui` | `openrgb-1.1-gui` | Fixed | Latest Debian |
+| `openrgb-gui` | `openrgb-gui` | Latest | Latest Debian |
 
-The middle tag (e.g. `openrgb-0.9-gui`) is recommended for most users: it stays on one OpenRGB release while still picking up base image updates (security fixes, etc.).  The `openrgb-server`/`openrgb-gui` tags stay on the latest of both OpenRGB and the base images, but may move to a new OpenRGB release with breaking changes.
+The `openrgb-{openrgb-version}-{server|gui}` tags (e.g. `openrgb-1.1-gui`, or `openrgb-1.1-gui-trixie` for Debian 13) are recommended for most users: they stay on one OpenRGB release while still picking up base image updates (security fixes, etc.).  The `openrgb-server`/`openrgb-gui` tags stay on the latest of both OpenRGB and the base images, but may move to a new OpenRGB release with breaking changes, or a new Debian release.
 
 ### Dockerfiles
 
 | Dockerfile        | Description |
 | ----------------- | ----------- |
-| Dockerfile.server | Based on the latest stable Debian slim image, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
+| Dockerfile.server | Based on the Debian slim image, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
 | Dockerfile.gui    | Based on jlesage/baseimage-gui includes the GUI version of OpenRGB and the server.  Supports forwarding port 5800 to access the OpenRGB GUI directly.  Can also still forward 6742 and access the server with a remote GUI.  Must also set the USER_ID and GROUP_ID values to a user/group that has access to the RGB devices you want to control (base image defaults to 1000) |
 
 ## Compose
@@ -44,7 +50,7 @@ Example Docker Compose
 ```
 services:
   openrgb:
-    image: swensorm/openrgb:openrgb-0.9-gui
+    image: swensorm/openrgb:openrgb-1.1-gui
     restart: unless-stopped
     environment:
       - TZ=America/New_York
@@ -75,6 +81,11 @@ docker build -t openrgb:gui -f Dockerfile.gui .
 ```
 
 The defaults can be overridden with build arguments, e.g. `--build-arg="OPENRGB_VERSION=1.0"`.
+
+Both Dockerfiles default to building on trixie.  To build on bookworm, set `DEBIAN_RELEASE` (it selects one of the `base-{release}` stages, whose pinned base image versions are kept up to date by Renovate):
+```sh
+docker build -t openrgb:server-bookworm --build-arg="DEBIAN_RELEASE=bookworm" -f Dockerfile.server .
+```
 
 ## Devices
 
