@@ -68,6 +68,17 @@ services:
       - /mnt/pool/openrgb:/config/xdg/config/OpenRGB
 ```
 
+## Environment Variables
+
+| Variable | Image | Default | Description |
+| -------- | ----- | ------- | ----------- |
+| `OPENRGB_SERVER_HOST` | Both | `0.0.0.0` | Address the OpenRGB SDK server listens on.  OpenRGB defaults to `127.0.0.1`, so this is set to all interfaces to allow remote connections through the forwarded port. |
+| `OPENRGB_SERVER_PORT` | Both | `6742` | Port the OpenRGB SDK server listens on.  Update the container port mapping to match if changed. |
+| `OPENRGB_INITIAL_PROFILE` | Both | _(unset)_ | Path to an `.orp` profile to load on startup (e.g. `/config/xdg/config/OpenRGB/Off.orp`). |
+| `OPENRGB_GUI` | Gui Only | `false` (Server), `true` (GUI) | Launches the OpenRGB GUI along with the server.  Only useful in the GUI image. |
+
+The GUI image also supports all of the jlesage/baseimage-gui environment variables (such as `USER_ID`, `GROUP_ID`, `SUB_GROUP_IDS`, `TZ`, etc.).  See the base image [Public Environment Variables](https://github.com/jlesage/docker-baseimage-gui#public-environment-variables) for the full list.
+
 ## Building
 
 The OpenRGB, hidapi-hotplug and base image versions are set as `ARG` defaults at the top of each Dockerfile, so no build arguments are required.  The build downloads the official OpenRGB `.deb` package and the [hidapi-hotplug](https://codeberg.org/OpenRGB/hidapi-hotplug) packages it depends on from the OpenRGB [Codeberg releases](https://codeberg.org/OpenRGB/OpenRGB/releases) (via [fetch-debs.sh](https://github.com/swensorm/openrgb-docker/blob/main/fetch-debs.sh)), matching the image's Debian release and architecture, and installs them into the runtime image.
