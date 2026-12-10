@@ -17,7 +17,9 @@ ARG HIDAPI_HOTPLUG_VERSION
 
 WORKDIR /usr/app
 
-ENV OPENRGB_SERVER_PORT=6742
+ENV \
+    OPENRGB_SERVER_PORT=6742 \
+    XDG_CONFIG_HOME=/config/xdg/config
 
 RUN --mount=type=bind,source=fetch-debs.sh,target=/tmp/fetch-debs.sh \
     \
@@ -32,6 +34,10 @@ RUN --mount=type=bind,source=fetch-debs.sh,target=/tmp/fetch-debs.sh \
     # Cleanup
     apt-get purge -y --auto-remove ca-certificates curl && \
     rm -rf /tmp/debs /var/lib/apt/lists/* && \
+    \
+    # Same config path as the GUI image, writable by any user so the container can run with --user
+    mkdir -p "$XDG_CONFIG_HOME" && \
+    chmod 1777 "$XDG_CONFIG_HOME" && \
     \
     # Symlink to keep the previous binary path working for existing `docker exec` commands
     ln -s /usr/bin/openrgb /usr/app/openrgb
