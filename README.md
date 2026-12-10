@@ -40,12 +40,12 @@ The `openrgb-{openrgb-version}-{server|gui}` tags (e.g. `openrgb-1.1-gui`, or `o
 
 | Dockerfile        | Description |
 | ----------------- | ----------- |
-| Dockerfile.server | Based on the Debian slim image, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron. |
+| Dockerfile.server | Based on the Debian slim image, only includes running a headless OpenRGB server.  Must forward port 6742 and be connected to from a separate OpenRGB GUI running on another machine.  Lighter weight than the GUI and can be used to load existing .orp files on a schedule with cron.  Runs as root by default; set `user` and `group_add` to run as a user/group that has access to the RGB devices you want to control. |
 | Dockerfile.gui    | Based on jlesage/baseimage-gui includes the GUI version of OpenRGB and the server.  Supports forwarding port 5800 to access the OpenRGB GUI directly.  Can also still forward 6742 and access the server with a remote GUI.  Must also set the USER_ID and GROUP_ID values to a user/group that has access to the RGB devices you want to control (base image defaults to 1000) |
 
 ## Compose
 
-Example Docker Compose
+GUI Image
 
 ```
 services:
@@ -53,11 +53,11 @@ services:
     image: ghcr.io/swensorm/openrgb-docker:openrgb-1.1-gui # Or: swensorm/openrgb:openrgb-1.1-gui
     restart: unless-stopped
     environment:
-      - TZ=America/New_York
-      # Choose User/Group that has access on the host to all devices needing control
+      - TZ=America/Chicago
+      # Choose a User/Group that has access on the host to all devices needing control
       - USER_ID=568
       - GROUP_ID=568
-      # GUI Image only, adds additional groups to control devices
+      # Add additional groups with host access to devices
       - SUB_GROUP_IDS=132
     ports:
       - 15800:5800
@@ -68,14 +68,37 @@ services:
       - /mnt/pool/openrgb:/config/xdg/config/OpenRGB
 ```
 
+Server Image
+
+```
+services:
+  openrgb:
+    image: ghcr.io/swensorm/openrgb-docker:openrgb-1.1-server # Or: swensorm/openrgb:openrgb-1.1-server
+    restart: unless-stopped
+    # Choose a User/Group that has access on the host to all devices needing control
+    user: 568:568
+    # Add additional groups with host access to devices
+    group_add:
+      - "132"
+    environment:
+      - TZ=America/Chicago
+    ports:
+      - 6742:6742
+    devices:
+      - /dev/i2c-0:/dev/i2c-0
+      - /dev/hidraw0:/dev/hidraw0
+    volumes:
+      - /mnt/pool/openrgb:/config/xdg/config/OpenRGB
+```
+
 ## Environment Variables
 
-| Variable | Image | Default | Description |
-| -------- | ----- | ------- | ----------- |
-| `OPENRGB_SERVER_HOST` | Both | `0.0.0.0` | Address the OpenRGB SDK server listens on.  OpenRGB defaults to `127.0.0.1`, so this is set to all interfaces to allow remote connections through the forwarded port. |
-| `OPENRGB_SERVER_PORT` | Both | `6742` | Port the OpenRGB SDK server listens on.  Update the container port mapping to match if changed. |
-| `OPENRGB_INITIAL_PROFILE` | Both | _(unset)_ | Path to an `.orp` profile to load on startup (e.g. `/config/xdg/config/OpenRGB/Off.orp`). |
-| `OPENRGB_GUI` | Gui Only | `false` (Server), `true` (GUI) | Launches the OpenRGB GUI along with the server.  Only useful in the GUI image. |
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `OPENRGB_SERVER_HOST` | `0.0.0.0` | Address the OpenRGB SDK server listens on.  OpenRGB defaults to `127.0.0.1`, so this is set to all interfaces to allow remote connections through the forwarded port. |
+| `OPENRGB_SERVER_PORT` | `6742` | Port the OpenRGB SDK server listens on.  Update the container port mapping to match if changed. |
+| `OPENRGB_INITIAL_PROFILE` | _(unset)_ | Path to an `.orp` profile to load on startup (e.g. `/config/xdg/config/OpenRGB/Off.orp`). |
+| `TZ` | _(unset, UTC)_ | Time zone used for log timestamps (e.g. `America/Chicago`).  See the [list of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). |
 
 The GUI image also supports all of the jlesage/baseimage-gui environment variables (such as `USER_ID`, `GROUP_ID`, `SUB_GROUP_IDS`, `TZ`, etc.).  See the base image [Public Environment Variables](https://github.com/jlesage/docker-baseimage-gui#public-environment-variables) for the full list.
 
@@ -116,16 +139,17 @@ On the host device `modprobe i2c-dev` will need to be run on system init along w
 
 The user running inside the container is required to have access to the RGB devices you want to control.  ACLs do not pass through to containers so the owner or group rights will need to match both on the host machine and inside the container.  i2c devices, at least on TrueNAS, have a group of 132.  hidraw devices are owned by root unless you want to create udev rules through the TrueNAS CLI Sysctl tunables to change them on device load.
 
-If you are unable to use a user that has access to all of the devices you want to control then the container will need to be run as root.
+For the GUI image set `USER_ID`, `GROUP_ID` and `SUB_GROUP_IDS`.  For the Server image set `user` and `group_add` (see the [Compose](#compose) examples).
+
+If you are unable to use a user/groups that have access to all of the devices you want to control then the container will need to be run as root.
 
 ## ⛔ WARNING
 
-Running any container with Privleged Mode On AND User/Group set to root (0) is the same as running the container bare metal on the host and gives it full access to your system.  I strongly suggest doing one or the other only, or neither if possible!
+Running any container with Privleged Mode On AND User/Group set to root (0) is the same as running the container bare metal on the host and gives it full access to your system.  I **strongly** suggest doing one or the other only, or neither if possible!
 
 ## RGB Profiles
 
-After configuring OpenRGB profiles through the GUI the files can be saved as `.orp` and loaded on demand inside either container image (GUI or Server).  Map a volume from the host to the OpenRGB config folder so they are persisted across restarts and available to the container.
-
+After configuring OpenRGB profiles through the GUI the files can be saved as `.orp` and loaded on demand inside either container image (GUI or Server).  Map a volume from the host to the OpenRGB config folder so they are persisted across restarts and available to the container.  Both images use `/config/xdg/config/OpenRGB` (older Server images used `/root/.config/OpenRGB`).  When running as a non-root user, the host folder must be writable by that user.
 ```
 volumes:
   - /apps/openrgb:/config/xdg/config/OpenRGB

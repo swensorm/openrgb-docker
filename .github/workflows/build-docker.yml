@@ -9,10 +9,14 @@ on:
       - 'startapp.sh'
       - 'fetch-debs.sh'
 
+permissions:
+  contents: read
+
 env:
   DH_REGISTRY: docker.io
   GHCR_REGISTRY: ghcr.io
   NAMESPACE: swensorm
+  IMAGE_DESCRIPTION: OpenRGB headless SDK server and web GUI images for controlling RGB lighting on Docker hosts such as NAS and home servers.
 
 jobs:
   changes:
@@ -55,6 +59,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -84,6 +90,9 @@ jobs:
       - name: Extract metadata for ${{ matrix.variant }} ${{ matrix.release }} image
         id: meta
         uses: docker/metadata-action@v6
+        env:
+          # GHCR reads the package description from the image index
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
           images: |
             ${{ env.DH_REGISTRY }}/${{ env.NAMESPACE }}/openrgb
@@ -94,8 +103,14 @@ jobs:
             type=raw,value=openrgb-${{ steps.versions.outputs.openrgb }}-${{ matrix.variant }}-${{ steps.versions.outputs[format('{0}_{1}', matrix.variant, matrix.release)] }}
             type=raw,value=openrgb-${{ matrix.variant }},enable=${{ matrix.release == steps.versions.outputs.default_release }}
             type=raw,value=openrgb-${{ steps.versions.outputs.openrgb }}-${{ matrix.variant }},enable=${{ matrix.release == steps.versions.outputs.default_release }}
+          # Shared by all variants because they publish to the same GHCR package page
+          labels: |
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+          annotations: |
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
 
       - name: Build and push ${{ matrix.variant }} ${{ matrix.release }} image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -105,5 +120,15 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          sbom: true
           cache-from: type=gha,scope=${{ matrix.variant }}-${{ matrix.release }}
           cache-to: type=gha,mode=max,scope=${{ matrix.variant }}-${{ matrix.release }}
+
+      # Stored on GitHub by digest, so it also verifies the identical Docker Hub image
+      - name: Attest ${{ matrix.variant }} ${{ matrix.release }} build provenance
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.GHCR_REGISTRY }}/${{ github.repository }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
