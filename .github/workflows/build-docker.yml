@@ -9,6 +9,9 @@ on:
       - 'startapp.sh'
       - 'fetch-debs.sh'
 
+permissions:
+  contents: read
+
 env:
   DH_REGISTRY: docker.io
   GHCR_REGISTRY: ghcr.io
