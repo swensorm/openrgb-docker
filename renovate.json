@@ -3,7 +3,8 @@
   "extends": [
     "config:recommended",
     "docker:disableMajor",
-    "docker:pinDigests"
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
   ],
   "customManagers": [
     {
