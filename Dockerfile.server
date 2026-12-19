@@ -1,6 +1,6 @@
 # Debian release to build, selects one of the base-<release> stages below
 ARG DEBIAN_RELEASE=trixie
-ARG DEBIAN_BOOKWORM_VERSION=12.15-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+ARG DEBIAN_BOOKWORM_VERSION=12.15-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ARG DEBIAN_TRIXIE_VERSION=13.8-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
 # renovate: datasource=forgejo-releases depName=OpenRGB/OpenRGB registryUrl=https://codeberg.org
 ARG OPENRGB_VERSION=1.1
