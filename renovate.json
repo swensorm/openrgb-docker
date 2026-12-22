@@ -25,7 +25,8 @@
         "github-actions"
       ],
       "groupName": "GitHub Actions",
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "1 day"
     },
     {
       "description": "Debian slim versions",
@@ -36,7 +37,8 @@
         "debian"
       ],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?<compatibility>-slim)?$",
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "1 day"
     },
     {
       "description": "jlesage/baseimage-gui Debian releases",
@@ -47,7 +49,8 @@
         "jlesage/baseimage-gui"
       ],
       "versioning": "regex:^debian-(?<major>\\d+)-v(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
-      "automerge": true
+      "automerge": true,
+      "minimumReleaseAge": "1 day"
     },
     {
       "description": "OpenRGB releases; release_X.Y (ignores release candidates)",
