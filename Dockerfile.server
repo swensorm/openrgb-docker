@@ -45,6 +45,6 @@ RUN --mount=type=bind,source=fetch-debs.sh,target=/tmp/fetch-debs.sh \
 COPY --chmod=0755 startapp.sh /startapp.sh
 
 # Expose port for OpenRGB Server
-EXPOSE 6742
+EXPOSE ${OPENRGB_SERVER_PORT}
 
 ENTRYPOINT [ "/startapp.sh" ]
