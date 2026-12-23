@@ -1,7 +1,7 @@
 # Debian release to build, selects one of the base-<release> stages below
 ARG DEBIAN_RELEASE=trixie
 ARG GUI_BOOKWORM_VERSION=debian-12-v4.15.4@sha256:98c38ffe5e2bb10f00d6b9f4c6460d629ab32ea70538caa2f03cfdce89e1af08
-ARG GUI_TRIXIE_VERSION=debian-13-v4.15.3@sha256:1ee0d34e84660e8432251aef6252d3c04fed39e1209dfefe68ca8403d5f27dcd
+ARG GUI_TRIXIE_VERSION=debian-13-v4.15.4@sha256:565e4532f0f76c1d903130250fe610acad39de5145b04fceaefca2d37f8f0be3
 # renovate: datasource=forgejo-releases depName=OpenRGB/OpenRGB registryUrl=https://codeberg.org
 ARG OPENRGB_VERSION=1.1
 # renovate: datasource=forgejo-releases depName=OpenRGB/hidapi-hotplug registryUrl=https://codeberg.org
